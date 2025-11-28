@@ -94,6 +94,10 @@ class PuzzleGame {
     renderBoard() {
         this.container.innerHTML = '';
         
+        // 动态获取拼图容器的实际尺寸
+        const containerWidth = this.container.offsetWidth;
+        const containerHeight = this.container.offsetHeight;
+        
         this.pieces.forEach((piece, index) => {
             const pieceElement = document.createElement('div');
             pieceElement.className = `puzzle-piece ${index === this.emptyIndex ? 'empty' : ''}`;
@@ -102,10 +106,13 @@ class PuzzleGame {
             if (index !== this.emptyIndex) {
                 const row = Math.floor(piece.id / this.boardSize);
                 const col = piece.id % this.boardSize;
-                const offsetX = -col * (400 / this.boardSize);
-                const offsetY = -row * (400 / this.boardSize);
+                
+                // 使用容器实际尺寸计算偏移量，确保在不同设备上都能正确显示
+                const offsetX = -col * (containerWidth / this.boardSize);
+                const offsetY = -row * (containerHeight / this.boardSize);
                 
                 pieceElement.style.backgroundImage = `url('picture.png')`;
+                pieceElement.style.backgroundSize = `${containerWidth}px ${containerHeight}px`;
                 pieceElement.style.backgroundPosition = `${offsetX}px ${offsetY}px`;
                 pieceElement.addEventListener('click', () => this.handlePieceClick(index));
             }
@@ -169,6 +176,11 @@ class PuzzleGame {
     attachEventListeners() {
         this.resetBtn.addEventListener('click', () => {
             this.shufflePieces();
+            this.renderBoard();
+        });
+        
+        // 添加窗口大小变化监听，确保在不同设备上都能正确显示拼图
+        window.addEventListener('resize', () => {
             this.renderBoard();
         });
     }
